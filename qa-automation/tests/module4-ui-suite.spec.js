@@ -44,7 +44,7 @@ test.describe("Список рецептів", () => {
   test("перша картка списку рецептів видима", async ({ page }) => {
     const article = page.getByRole("article");
     await expect(article.first()).toBeVisible(); //вибір за позицією законний, бо не треба перевіряти конкретну картку, а тільки те, що перша картка взагалі відобразилась
-    expect(article).not.toHaveCount(0);
+    await expect(article).not.toHaveCount(0);
   });
 
   test("кнопка пагінації стає активна", async ({ page }) => {
@@ -101,7 +101,7 @@ test.describe("Список рецептів", () => {
     await closeFilterIcon.click();
     await expect (learnMoreButton).toBeVisible()
     await learnMoreButton.click()
-    await expect (page).toHaveURL(/\/recipes\/d+$/)
+    await expect (page).toHaveURL(/\/recipes\/\d+$/)
   }); 
 
 });
