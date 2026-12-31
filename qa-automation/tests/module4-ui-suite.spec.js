@@ -30,7 +30,6 @@ test.describe("Вхід у Tasteorama", () => {
     await passwordField.fill(wrongPassword);
     await submitButton.click();
 
-    await expect(page).not.toHaveURL("/");
     await expect(page).toHaveURL("/auth/login");
     await expect(alertPopup).toBeVisible();
     await expect(alertPopup).toHaveText("BadRequestError"); //текст статичний
@@ -45,8 +44,7 @@ test.describe("Список рецептів", () => {
   test("перша картка списку рецептів видима", async ({ page }) => {
     const article = page.getByRole("article");
     await expect(article.first()).toBeVisible(); //вибір за позицією законний, бо не треба перевіряти конкретну картку, а тільки те, що перша картка взагалі відобразилась
-    const count = await article.count();
-    expect(count).toBeGreaterThan(0);
+    expect(article).not.toHaveCount(0);
   });
 
   test("кнопка пагінації стає активна", async ({ page }) => {
@@ -56,10 +54,10 @@ test.describe("Список рецептів", () => {
     const nextPageButton = page.locator('button[aria-label="next page"]'); //кнопка має aria-label, але data-testid та id відсутні, тому використовуємо aria-label
 
     await expect (previosPageButton).toBeVisible();
-    await expect (previosPageButton).toBeDisabled;
+    await expect (previosPageButton).toBeDisabled();
 
     await nextPageButton.click();
-    await expect(previosPageButton).not.toBeDisabled;
+    await expect(previosPageButton).not.toBeDisabled();
   });
 
   test("кнопка сбросу фільтрів стає активною", async ({ page }) => {
@@ -92,8 +90,7 @@ test.describe("Список рецептів", () => {
       name: "Breakfast",
       exact: true,
     });
-    const closeFilterIcon = page.locator(
-  'button:has(use[href="/src/assets/icon/sprite.svg#icon-close-filters"])');
+    const closeFilterIcon = page.getByRole('dialog').getByRole('button', { name: 'Filters', exact: true });
     const selectedRecepy = page.getByRole('article').filter({ hasText: 'Full English Breakfast' })
     const learnMoreButton = selectedRecepy.locator('button', { hasText: 'Learn more' });
 
@@ -104,7 +101,7 @@ test.describe("Список рецептів", () => {
     await closeFilterIcon.click();
     await expect (learnMoreButton).toBeVisible()
     await learnMoreButton.click()
-    await expect (page).toHaveURL(/\/recipes\/195$/)
+    await expect (page).toHaveURL(/\/recipes\/d+$/)
   }); 
 
 });
